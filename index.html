@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Benchmark results for a tool that hides names, emails, card numbers and API keys before text or documents reach an AI. Includes the limits and how we tested.">
+<link rel="canonical" href="https://shanesalski.github.io/pii-sanitizer-mcp/">
+<meta property="og:title" content="PII Redaction &amp; Document Sanitizer: benchmarks">
 <title>PII Redaction & Document Sanitizer: benchmarks</title>
 <style>
   :root { --ink:#1d2330; --muted:#5b6474; --line:#e3e7ee; --bg:#f7f8fa; --good:#2b7a4b; --warn:#b35c00; }
@@ -36,7 +39,7 @@
 <body>
 <header>
   <h1>PII Redaction &amp; Document Sanitizer: benchmarks</h1>
-  <p class="muted">Results from build 1.2.2, measured 20 December 2026. Bars show the share of items fully hidden. Higher is better.</p>
+  <p class="muted">Results from build 1.2.2, measured 20 December 2026. Each bar shows the share of items fully hidden. Higher is better. We also show where the tests fall short.</p>
 </header>
 
 <main>
@@ -90,9 +93,22 @@
     <p class="muted">These small suites show that known cases keep working. They do not predict accuracy on your data.</p>
   </section>
 
+  <h2>How we tested, and what we did not test</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Public dataset:</strong> the Gretel finance set is an outside test set. It is synthetic data, not real customer records.</li>
+      <li><strong>Handwriting:</strong> the digit test uses real handwritten digits from a public set. The font test uses fonts, not human handwriting. No test used a real form filled in by one person.</li>
+      <li><strong>Our own suites:</strong> small, built by us, and they do not predict accuracy on your data.</li>
+      <li><strong>Cloud checks:</strong> the live checks used made-up test data only. We have not tested with real customer documents.</li>
+      <li><strong>Not yet measured:</strong> very large files, long scanned PDFs, and how the tool behaves under heavy traffic.</li>
+      <li><strong>Version:</strong> numbers are from build 1.2.2. A re-run on the current build matched them.</li>
+    </ul>
+    <p class="muted">Test scripts and raw results are kept private. The numbers above are the ones we publish.</p>
+  </div>
+
   <h2>Limits</h2>
   <div class="card">
-    <p>No automatic tool finds everything. Check the output when a miss would matter.</p>
+    <p>No tool finds everything. Check the output whenever a missed item would matter to you.</p>
     <p>Name detection works best in English. This is a masking tool, not a HIPAA-compliant service, and it does not come with a BAA.</p>
   </div>
 </main>
