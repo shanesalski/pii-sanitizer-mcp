@@ -237,6 +237,7 @@ If you need the whole chain on your own machine, do not use this Actor. Use a lo
 - **Connection fails with a header set:** update your client. Some older LM Studio versions had a bug with headers on remote servers.
 - **Tools do not appear:** make sure the URL ends in `/mcp` and the app has refreshed its server list.
 - **Scanned documents are slow:** that is expected. Send one to five pages at a time.
+- **Background scans:** a scan starts a job and returns a job ID at once. Check it with the job ID. A job is kept for at most 10 minutes, and its result is handed over once. At most 2 scans run at once. You are charged once, when the result is ready. A failed job is not charged.
 
 ## FAQ
 
@@ -251,6 +252,7 @@ If you need the whole chain on your own machine, do not use this Actor. Use a lo
 - **MCP calls:** text and documents are processed in memory. The Actor does not save them or write them to its logs.
 - **Actor runs:** Apify stores the run's input and its result, including the `token_map`, in the Apify account that runs it. Delete the run's storage if you do not want that.
 - **Document links:** private, internal and cloud-metadata addresses are blocked, including through redirects.
+- **Scan jobs:** only the same credential that started a scan can check it. Anyone else gets `unknown`. A scan with no credential is refused, and nothing is started or charged.
 - **Private mode:** if you host your own copy, set `ALLOWED_CLIENT_SECRET` and send it in the `X-Client-Secret` header. Unauthorized replies include a `WWW-Authenticate: Bearer realm="pii-mask"` header.
 
 ## Support
