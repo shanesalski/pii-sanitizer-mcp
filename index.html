@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PII Redaction & Document Sanitizer: benchmarks</title>
+<style>
+  :root { --ink:#1d2330; --muted:#5b6474; --line:#e3e7ee; --bg:#f7f8fa; --good:#2b7a4b; --warn:#b35c00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.5; }
+  header, main { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+  header { padding-bottom: 0; }
+  h1 { font-size: 1.6rem; margin: 0 0 6px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 10px; }
+  p { margin: 6px 0; }
+  .muted { color: var(--muted); font-size: .95rem; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; margin-bottom:14px; }
+  .bar-row { display:grid; grid-template-columns: 210px 1fr 64px; align-items:center; gap:12px; margin:8px 0; }
+  .bar-label { font-size:.95rem; }
+  .bar-track { background:#eef1f5; border-radius:6px; height:16px; overflow:hidden; }
+  .bar-fill { height:100%; background: var(--good); border-radius:6px; }
+  .bar-fill.warn { background: var(--warn); }
+  .bar-value { text-align:right; font-variant-numeric: tabular-nums; font-weight:600; }
+  .note { border-left:4px solid var(--warn); background:#fff8ef; padding:10px 14px; border-radius:6px; margin:12px 0; }
+  table { width:100%; border-collapse: collapse; font-size:.92rem; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { color: var(--muted); font-weight:600; }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0; }
+  .tab { border:1px solid var(--line); background:#fff; padding:8px 12px; border-radius:8px; cursor:pointer; font: inherit; }
+  .tab[aria-selected="true"] { background: var(--ink); color:#fff; border-color: var(--ink); }
+  .panel[hidden] { display:none; }
+  footer { max-width:900px; margin:0 auto; padding: 0 20px 40px; color:var(--muted); font-size:.9rem; }
+  @media (max-width: 600px) { .bar-row { grid-template-columns: 1fr 56px; } .bar-track { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>PII Redaction &amp; Document Sanitizer: benchmarks</h1>
+  <p class="muted">Results from build 1.2.2, measured 20 December 2026. Bars show the share of items fully hidden. Higher is better.</p>
+</header>
+
+<main>
+  <div class="card">
+    <h2 style="margin-top:0">Headline numbers</h2>
+    <div class="bar-row"><div class="bar-label">Gretel finance set (supported types, recall)</div><div class="bar-track"><div class="bar-fill" style="width:75.5%"></div></div><div class="bar-value">75.5%</div></div>
+    <div class="bar-row"><div class="bar-label">Real handwritten digits</div><div class="bar-track"><div class="bar-fill" style="width:90.6%"></div></div><div class="bar-value">90.6%</div></div>
+    <div class="bar-row"><div class="bar-label">Handwriting-style fonts</div><div class="bar-track"><div class="bar-fill" style="width:83.8%"></div></div><div class="bar-value">83.8%</div></div>
+    <div class="bar-row"><div class="bar-label">Restore accuracy (our tests)</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-value">100%</div></div>
+    <p class="muted">Each bar is one test. They are not averaged together.</p>
+  </div>
+
+  <h2>Explore the results</h2>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="industry">Industry dataset</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="scans">Scans and handwriting</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="suites">Our own tests</button>
+  </div>
+
+  <section class="card panel" id="industry" role="tabpanel">
+    <p><strong>Gretel Synthetic PII Finance</strong> (500 English test records, 3,396 labelled items, strict profile).</p>
+    <table>
+      <tr><th>Metric</th><th>All labelled types</th><th>Types this tool supports</th></tr>
+      <tr><td>Recall (share fully hidden)</td><td>58.13%</td><td><strong>75.50%</strong></td></tr>
+      <tr><td>Precision</td><td>59.10%</td><td>57.84%</td></tr>
+      <tr><td>F2 (favours recall)</td><td>58.32%</td><td><strong>71.16%</strong></td></tr>
+    </table>
+    <p class="muted">Strict mode masks more than the dataset labels, which lowers precision.</p>
+    <p><strong>Strong:</strong> IBAN 100%, SWIFT 100%, IPv4 100%, emails 95%, phones 95%.</p>
+    <p><strong>Weaker:</strong> card numbers 57%, routing numbers 50%, passwords 30%, passports 17%, company names 3%, customer IDs 0%.</p>
+  </section>
+
+  <section class="card panel" id="scans" role="tabpanel" hidden>
+    <div class="note"><strong>Handwriting is the weakest area.</strong> Have a person check handwritten documents before you share the output.</div>
+    <table>
+      <tr><th>Test</th><th>Scan level</th><th>Fully hidden</th><th>Still visible</th></tr>
+      <tr><td>Real handwritten digits (360 values)</td><td>All levels</td><td><strong>90.6%</strong></td><td>2.2%</td></tr>
+      <tr><td>Handwriting-style fonts (1,440 values)</td><td>All levels</td><td><strong>83.8%</strong></td><td>8.0%</td></tr>
+      <tr><td>Fonts, heavy fax</td><td>Heavy fax</td><td>68.8%</td><td>19.0%</td></tr>
+    </table>
+    <p class="muted">Fonts are not real handwriting. A font draws each letter the same way every time, so it is easier to read. No test here uses a real form filled in by one person.</p>
+  </section>
+
+  <section class="card panel" id="suites" role="tabpanel" hidden>
+    <table>
+      <tr><th>Suite</th><th>Found / missed</th><th>False alarms</th><th>F2</th></tr>
+      <tr><td>Offline baseline (16 records)</td><td>19 / 0</td><td>0</td><td>100%</td></tr>
+      <tr><td>Showcase (27 records)</td><td>37 / 0</td><td>0</td><td>100%</td></tr>
+      <tr><td>Simulated OCR errors (16 records)</td><td>19 / 0</td><td>0</td><td>100%</td></tr>
+    </table>
+    <p class="muted">These small suites show that known cases keep working. They do not predict accuracy on your data.</p>
+  </section>
+
+  <h2>Limits</h2>
+  <div class="card">
+    <p>No automatic tool finds everything. Check the output when a miss would matter.</p>
+    <p>Name detection works best in English. This is a masking tool, not a HIPAA-compliant service, and it does not come with a BAA.</p>
+  </div>
+</main>
+
+<footer>
+  Full guide and connect steps: see the README in this repo. Run the tool: <a href="https://apify.com/saucyshane/pii-sanitizer-mcp">Apify listing</a>.
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.tab');
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-selected', 'false'));
+    t.setAttribute('aria-selected', 'true');
+    document.querySelectorAll('.panel').forEach(p => p.hidden = true);
+    document.getElementById(t.dataset.tab).hidden = false;
+  }));
+</script>
+</body>
+</html>
