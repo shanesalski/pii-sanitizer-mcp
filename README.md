@@ -2,8 +2,10 @@
 
 Public guide for the PII Redaction & Document Sanitizer. The source code is private. This repo holds the public guide, the benchmark results and a short visual page.
 
-- Run it on Apify: https://apify.com/saucyshane/pii-sanitizer-mcp
-- Benchmarks page: `index.html`
+- Run it on Apify: https://apify.com/saucys/pii-sanitizer-mcp
+- Benchmark page: https://shanesalski.github.io/pii-sanitizer-mcp/
+
+The Actor is public on the Apify Store and priced per event. You need an Apify account and your own Apify API token to use it. It is All Rights Reserved. See [Licence](#licence).
 
 Mask **personal data, API keys and secrets** in text, JSON, PDFs, DOCX files and scanned images **before** you send them to Claude, ChatGPT, Gemini or another AI. Then **restore** the real values in the AI's reply.
 
@@ -38,9 +40,9 @@ Pass `entities` to choose your own list. It replaces the profile.
 
 ## How accurate is it?
 
-The numbers below are from build 1.2.2, measured on 20 December 2026. Per-page PDF routing was added in build 1.2.3. It changes which pages go to OCR, not the masking rules. Its accuracy re-run is not finished, so treat these numbers as the last full measurement.
+The numbers below are from build 1.2.2, measured on 20 December 2026. Per-page PDF routing was added in build 1.2.3. It changes which pages go to OCR, not the masking rules. We re-ran the Gretel and handwriting tests on build 1.2.6, also on 20 December 2026, and the counts did not change. Later builds, including the current build 1.2.15, have not had a full accuracy re-run.
 
-We publish the hard results next to the easy ones. You can rerun everything with the commands at the end of this page.
+We publish the hard results next to the easy ones. The developers ran every test, and no independent audit has been done. The source code and test scripts are private, so you cannot rerun these tests from this repo.
 
 ### Independent industry dataset
 
@@ -137,21 +139,24 @@ Failed requests and empty text are not charged, apart from the small start fee. 
 ### Server address
 
 ```text
-URL:    https://saucyshane--pii-sanitizer-mcp.apify.actor/mcp
+URL:    https://saucys--pii-sanitizer-mcp.apify.actor/mcp
 Header: Authorization: Bearer <YOUR_APIFY_TOKEN>
 ```
 
 Use your own Apify API token in the header. Never put it in the URL. Each client needs the URL and that header. The step-by-step guides are in [Connect your AI](#connect-your-ai).
 
-Health check: `GET /health` returns `{"status": "ok", "service": "pii-mask"}`.
+Every request needs the token, including the health check. With it, `GET /health` returns `{"status": "ok", "service": "pii-mask"}`.
 
 | Tool | Main inputs |
 | :--- | :--- |
 | `sanitize_text` | `text` |
 | `sanitize_document` | `document_url` or `document_base64` |
 | `rehydrate_text` | `text`, `token_map`, `fuzzy` |
+| `check_document` | `document_url` or `document_base64`. No event charge. Says which PDF pages need OCR |
+| `start_document_job` | `document_url` or `document_base64`. Starts a background scan and returns a `job_id` |
+| `get_document_job` | `job_id`. Returns the status, then the result once |
 
-Both sanitize tools also accept:
+`sanitize_text` and `sanitize_document` also accept the options below. `start_document_job` accepts only `mode`, `entity_profile` and `token_style`.
 
 | Option | Values | Default |
 | :--- | :--- | :--- |
@@ -164,7 +169,7 @@ Both sanitize tools also accept:
 | `score_threshold` | 0.0 to 1.0 | 0.45 |
 | `hash_salt` | Private text for `hash` mode | Random for each call |
 
-Every tool accepts an `idempotency_key`. Repeating an identical request with the same key within an hour is not charged again.
+`sanitize_text`, `sanitize_document` and `rehydrate_text` accept an `idempotency_key`. Repeating an identical request with the same key within an hour is not charged again.
 
 ## Run it from n8n, Make, Zapier or the API
 
@@ -204,7 +209,7 @@ LM Studio runs models on your own computer and supports remote MCP servers from 
 {
   "mcpServers": {
     "pii-mask": {
-      "url": "https://saucyshane--pii-sanitizer-mcp.apify.actor/mcp",
+      "url": "https://saucys--pii-sanitizer-mcp.apify.actor/mcp",
       "headers": {
         "Authorization": "Bearer <YOUR_APIFY_TOKEN>"
       }
@@ -253,9 +258,11 @@ If you need the whole chain on your own machine, do not use this Actor. Use a lo
 - **Actor runs:** Apify stores the run's input and its result, including the `token_map`, in the Apify account that runs it. Delete the run's storage if you do not want that.
 - **Document links:** private, internal and cloud-metadata addresses are blocked, including through redirects.
 - **Scan jobs:** only the same credential that started a scan can check it. Anyone else gets `unknown`. A scan with no credential is refused, and nothing is started or charged.
-- **Private mode:** if you host your own copy, set `ALLOWED_CLIENT_SECRET` and send it in the `X-Client-Secret` header. Unauthorized replies include a `WWW-Authenticate: Bearer realm="pii-mask"` header.
 
 ## Support
 
 Questions, bug reports and billing help: **support@sidelineshift.com**. Please do not send personal data or real documents by email. Describe the problem and the action you used instead.
 
+## Licence
+
+All Rights Reserved. Copyright (c) 2026 Shane Salski. You can use the hosted Actor through your own Apify account. You may not copy, host or redistribute the software without written permission from the owner. See [LICENSE](LICENSE).
