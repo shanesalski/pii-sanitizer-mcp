@@ -40,7 +40,7 @@ Pass `entities` to choose your own list. It replaces the profile.
 
 ## How accurate is it?
 
-The numbers below are from build 1.2.2, measured on 20 December 2026. Per-page PDF routing was added in build 1.2.3. It changes which pages go to OCR, not the masking rules. We re-ran the Gretel and handwriting tests on build 1.2.6, also on 20 December 2026, and the counts did not change. Later builds, including the current build 1.2.15, have not had a full accuracy re-run.
+The numbers below are from build 1.2.2, measured on 20 December 2026. Per-page PDF routing was added in build 1.2.3. It changes which pages go to OCR, not the masking rules. We re-ran the Gretel and handwriting tests on build 1.2.6, also on 20 December 2026, and the counts did not change. Later builds have not had a full accuracy re-run.
 
 We publish the hard results next to the easy ones. The developers ran every test, and no independent audit has been done. The source code and test scripts are private, so you cannot rerun these tests from this repo.
 
